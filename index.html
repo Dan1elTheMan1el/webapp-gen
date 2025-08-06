@@ -1,34 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Web App Wrapper</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <style>
-      html, body, iframe {
-        margin: 0;
-        padding: 0;
-        border: none;
-        width: 100vw;
-        height: 100vh;
-        overflow: hidden;
-      }
-    </style>
-  </head>
-  <body>
-    <script>
-      const params = new URLSearchParams(window.location.search);
-      const target = params.get("url");
-      if (!target) {
-        document.body.innerHTML = "<h1>Please provide a ?url= parameter</h1>";
-      } else {
-        const iframe = document.createElement("iframe");
-        iframe.src = target;
-        iframe.allow = "fullscreen";
-        document.body.appendChild(iframe);
-      }
-    </script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <title>WebApp Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+    label {
+      display: block;
+      margin: 1rem 0 0.5rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 1rem;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+    }
+    #output {
+      margin-top: 2rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h1>WebApp Generator</h1>
+  <p>Turn any site into an iOS web app.</p>
+
+  <form id="webappForm">
+    <label for="url">Target URL</label>
+    <input type="url" id="url" required placeholder="https://example.com" />
+
+    <label for="title">App Title (optional)</label>
+    <input type="text" id="title" placeholder="My App" />
+
+    <label for="icon">Icon URL (optional)</label>
+    <input type="url" id="icon" placeholder="https://example.com/icon.png" />
+
+    <button type="submit">Generate Web App</button>
+  </form>
+
+  <div id="output"></div>
+
+  <script>
+    const form = document.getElementById("webappForm");
+    const output = document.getElementById("output");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const url = encodeURIComponent(document.getElementById("url").value.trim());
+      const title = encodeURIComponent(document.getElementById("title").value.trim());
+      const icon = encodeURIComponent(document.getElementById("icon").value.trim());
+
+      const params = new URLSearchParams();
+      if (url) params.set("url", url);
+      if (title) params.set("title", title);
+      if (icon) params.set("icon", icon);
+
+      const link = `${location.origin}${location.pathname.replace("index.html", "")}wrapper.html?${params.toString()}`;
+
+      output.innerHTML = `
+        <p>Your web app link:</p>
+        <p><a href="${link}" target="_blank">${link}</a></p>
+        <p>Open in Safari and tap "Add to Home Screen".</p>
+      `;
+    });
+  </script>
+</body>
 </html>
